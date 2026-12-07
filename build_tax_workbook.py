@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """
 LHDN Malaysia Individual Income Tax Worksheet - trilingual (ZH/BM/EN)
-Reusable yearly. Supports: employment only / employment + business / other income.
-Built with openpyxl.  Output: ./LHDN report/LHDN_Tax_Worksheet_<timestamp>.xlsx
+Supports: employment only / employment + business / other income.
+Built with openpyxl; outputs a year-specific workbook in ./LHDN report/.
 """
-import os, sys, datetime
+import argparse
+import os
+import sys
+from itertools import count
 try:
     sys.stdout.reconfigure(encoding="utf-8")   # so CJK prints fine in a Windows console
 except Exception:
@@ -14,6 +17,14 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side, Protecti
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.formatting.rule import CellIsRule
+
+# The calculation tables and reliefs in this generator are for this YA only.
+ASSESSMENT_YEAR = 2025
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=f"Generate the HasilKira workbook for YA {ASSESSMENT_YEAR}.")
+    parser.add_argument("--assessment-year", type=int, choices=(ASSESSMENT_YEAR,), default=ASSESSMENT_YEAR)
+    parser.parse_args()
 
 # ---------- styles ----------
 F_TITLE   = Font(name="Calibri", size=16, bold=True, color="FFFFFF")
@@ -67,10 +78,10 @@ LABELS = [
 ("ins1","1. 在右上角选择语言（中／马／英），所有标签会自动切换。","1. Pilih bahasa di penjuru atas; semua label bertukar automatik.","1. Pick a language at the top; all labels switch automatically."),
 ("ins2","2. 只填写黄色格子；灰色格子是自动计算，请勿修改。","2. Isi sel KUNING sahaja; sel KELABU dikira automatik.","2. Fill YELLOW cells only; GREY cells auto-calculate."),
 ("ins3","3. 依序填写各分页，最后看『税务计算』得出应缴/可退税。","3. Isi setiap helaian; lihat 'Tax' untuk baki cukai.","3. Complete each sheet; see 'Tax' for the balance."),
-("ins4","4. 每年可重复使用：另存新档，更新 YA 年份与数字即可。","4. Boleh guna setiap tahun: simpan salinan baru & kemas kini.","4. Reusable yearly: save a copy & update figures."),
+("ins4",f"4. 计算仅适用于 YA {ASSESSMENT_YEAR}。其他年份可记录在多年汇总表。",f"4. Pengiraan hanya untuk YA {ASSESSMENT_YEAR}. Rekod tahun lain dalam ringkasan.",f"4. Calculations apply only to YA {ASSESSMENT_YEAR}. Record other years in the summary."),
 ("legend_in","黄色 = 您填写","Kuning = input anda","Yellow = your input"),
 ("legend_calc","灰色 = 自动计算","Kelabu = automatik","Grey = auto-calculated"),
-("disclaimer","免责声明：本表仅供参考与记录，数字以 LHDN 官方与持牌税务师意见为准。YA2025（2026年报税）。","Penafian: Untuk rujukan sahaja; sahkan dengan LHDN / ejen cukai berlesen.","Disclaimer: For reference only; confirm with LHDN / a licensed tax agent."),
+("disclaimer","免责声明：本表仅供参考与记录，数字以 LHDN 官方与持牌税务师意见为准。","Penafian: Untuk rujukan sahaja; sahkan dengan LHDN / ejen cukai berlesen.","Disclaimer: For reference only; confirm with LHDN / a licensed tax agent."),
 # profile
 ("profile","个人资料","Maklumat Peribadi","Personal Particulars"),
 ("name","姓名","Nama","Name"),
@@ -212,7 +223,7 @@ LABELS = [
 ("total_other","其它收入总额","Jumlah Pendapatan Lain","Total Other Income"),
 ("div_note","注：自 YA2025 起，个人股息年收入超过 RM100,000 部分另征 2% 税。","Nota: Mulai YA2025, dividen >RM100,000 dikenakan cukai 2%.","Note: From YA2025, individual dividends above RM100,000 taxed at 2%."),
 # reliefs
-("reliefs","扣税减免 (Tax Reliefs) — YA 2025","Pelepasan Cukai — YA 2025","Tax Reliefs — YA 2025"),
+("reliefs",f"扣税减免 (Tax Reliefs) — YA {ASSESSMENT_YEAR}",f"Pelepasan Cukai — YA {ASSESSMENT_YEAR}",f"Tax Reliefs — YA {ASSESSMENT_YEAR}"),
 ("col_item","项目","Item","Item"),
 ("col_max","单项顶限 (RM)","Had (RM)","Max (RM)"),
 ("col_qty","数量","Bil.","Qty"),
@@ -360,7 +371,7 @@ for c in ["J1","K1","L1"]:
     ws_lists[c].font=F_HEAD; ws_lists[c].fill=FILL_HEAD
 
 # dropdown option lists
-ws_lists["N1"]="AssessOpt"; ws_lists["O1"]="ResOpt"; ws_lists["P1"]="FormOpt"; ws_lists["Q1"]="YearOpt"
+ws_lists["N1"]="AssessOpt"; ws_lists["O1"]="ResOpt"; ws_lists["P1"]="FormOpt"
 assess=["单独 Berasingan Separate","联合 Bersama Joint"]
 res=["居民 Pemastautin Resident","非居民 Bukan Pemastautin Non-resident"]
 forms=["BE (受雇 Employment only)","B (业务 With business income)"]
@@ -369,14 +380,9 @@ for i,v in enumerate(res):    ws_lists.cell(row=i+2,column=15,value=v)
 for i,v in enumerate(forms):  ws_lists.cell(row=i+2,column=16,value=v)
 ws_lists["S1"]="ChkOpt"
 for i,v in enumerate(["✓","✗","N/A"]): ws_lists.cell(row=i+2,column=19,value=v)
-# Year list = auto-rolling window (current year -2 .. +3) using ordinary formulas
-# (no SEQUENCE / spill -> works in every Excel version, still auto-updates each year)
-ws_lists["Q2"]="=YEAR(TODAY())-2"
-for i in range(3,8):
-    ws_lists[f"Q{i}"]=f"=Q{i-1}+1"
-for c in ["N1","O1","P1","Q1"]:
+for c in ["N1","O1","P1"]:
     ws_lists[c].font=F_HEAD; ws_lists[c].fill=FILL_HEAD
-for col in ["G","J","K","L","N","O","P","Q"]:
+for col in ["G","J","K","L","N","O","P"]:
     ws_lists.column_dimensions[col].width=16
 
 # defined names
@@ -391,7 +397,6 @@ add_name("TaxRate",  q(S_LISTS,"$L$2:$L$11"))
 add_name("AssessOpts", q(S_LISTS,"$N$2:$N$3"))
 add_name("ResOpts",    q(S_LISTS,"$O$2:$O$3"))
 add_name("FormOpts",   q(S_LISTS,"$P$2:$P$3"))
-add_name("YearOpts",   q(S_LISTS,"$Q$2:$Q$7"))  # auto-rolling 6-year window
 add_name("IsResident", q(S_LISTS,"$H$4"))
 add_name("IsJoint",    q(S_LISTS,"$H$5"))
 add_name("ChkOpts",    q(S_LISTS,"$S$2:$S$4"))
@@ -410,9 +415,7 @@ dv_lang = DataValidation(type="list", formula1="LangOpts", allow_blank=False)
 ws.add_data_validation(dv_lang); dv_lang.add(csel)
 # year
 put_label(ws,"B4","ya",font=F_BOLD)
-yc=ws["C4"]; yc.value=2025; yc.fill=FILL_INPUT; yc.border=BORDER; yc.alignment=CENTER; yc.font=F_BOLD
-dv_year=DataValidation(type="list", formula1="YearOpts", allow_blank=True)
-ws.add_data_validation(dv_year); dv_year.add(yc)
+yc=ws["C4"]; yc.value=ASSESSMENT_YEAR; yc.border=BORDER; yc.alignment=CENTER; yc.font=F_BOLD
 
 put_label(ws,"B6","instructions",font=F_SECTION)
 for i,key in enumerate(["ins1","ins2","ins3","ins4"]):
@@ -815,8 +818,25 @@ wb.calculation.fullCalcOnLoad = True
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(SCRIPT_DIR, "LHDN report")
-os.makedirs(OUT_DIR, exist_ok=True)
-year = datetime.datetime.now().year   # current year auto-filled into the filename
-out = os.path.join(OUT_DIR, f"LHDN_Tax_Worksheet_YA{year}.xlsx")
-wb.save(out)
-print("SAVED:", out)
+
+def save_new_workbook(workbook, directory, assessment_year):
+    """Never truncate a workbook from an earlier run or a concurrent generator."""
+    os.makedirs(directory, exist_ok=True)
+    stem = f"LHDN_Tax_Worksheet_YA{assessment_year}"
+    for index in count(1):
+        suffix = "" if index == 1 else f" ({index})"
+        path = os.path.join(directory, f"{stem}{suffix}.xlsx")
+        try:
+            output = open(path, "xb")
+        except FileExistsError:
+            continue
+        try:
+            with output:
+                workbook.save(output)
+        except BaseException:
+            os.unlink(path)
+            raise
+        return path
+
+if __name__ == "__main__":
+    print("SAVED:", save_new_workbook(wb, OUT_DIR, ASSESSMENT_YEAR))

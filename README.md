@@ -6,7 +6,7 @@
 
 A one-click tool that generates a reusable, trilingual (中文 / Bahasa Melayu / English) Microsoft Excel worksheet to help **Malaysian individuals** organise and estimate their income tax — built for people with **employment income, business income (e.g. oil-palm smallholding), other income, or any mix**.
 
-The output file is named **`LHDN_Tax_Worksheet_YA<year>.xlsx`**, where `<year>` is filled automatically with the **current year** (e.g. `LHDN_Tax_Worksheet_YA2026.xlsx`), and saved into the **`LHDN report`** subfolder.
+The current release supports **Year of Assessment (YA) 2025 only**. It writes `LHDN_Tax_Worksheet_YA2025.xlsx` in `LHDN report` regardless of the computer’s calendar year. The cover year is fixed to match the calculation rules.
 
 ---
 
@@ -22,10 +22,10 @@ Employment income only, employment + business (e.g. oil-palm smallholding), busi
 - **Linux**: run **`./generate.sh`** in a terminal (if it won't run: `chmod +x generate.sh` first).
 - On first run, if Python or openpyxl is missing it will **install them automatically** (internet required).
   - On Windows, if it asks you to "close the window and double-click again" after installing Python, please do so.
-- When done, the `LHDN report` folder opens with **`LHDN_Tax_Worksheet_YA<year>.xlsx`**.
+- When done, the `LHDN report` folder opens with the new workbook.
 - Open it in Excel, **pick a language at the top-right**, fill **YELLOW cells** only; grey cells auto-calculate.
 
-> ⚠️ The filename uses the current year; **re-running in the same year overwrites** that file. Save your filled-in copy elsewhere.
+> Running the generator again creates a numbered copy such as `LHDN_Tax_Worksheet_YA2025 (2).xlsx`. It never replaces an existing workbook. The multi-year summary can store historical figures, but it does not calculate taxes for other years.
 
 ## What's inside the Excel? (13 sheets)
 Cover, Profile, Employment income, Palm-oil business P&L, Monthly FFB log, Capital/Agriculture allowance schedule, Other income, Tax reliefs (full list), Tax computation (resident/non-resident & separate/joint auto-switch), Separate-vs-Joint comparison, Multi-year summary, Documents checklist, Lists (language/tax engine).

@@ -6,7 +6,7 @@
 
 Alat satu klik yang menggunakan Python untuk menjana lembaran kerja cukai Excel **tiga bahasa** (中文 / Bahasa Melayu / English) yang **boleh diguna semula setiap tahun**, bagi membantu **individu Malaysia** menyusun dan menganggar cukai pendapatan — untuk mereka yang ada **pendapatan penggajian, pendapatan perniagaan (cth. pekebun kecil sawit), pendapatan lain, atau apa-apa gabungan**.
 
-Fail output dinamakan **`LHDN_Tax_Worksheet_YA<tahun>.xlsx`**, dengan `<tahun>` diisi automatik kepada **tahun semasa** (cth. `LHDN_Tax_Worksheet_YA2026.xlsx`), dan disimpan dalam folder **`LHDN report`**.
+Keluaran semasa menyokong **Tahun Taksiran (YA) 2025 sahaja**. Ia menjana `LHDN_Tax_Worksheet_YA2025.xlsx` dalam folder `LHDN report` tanpa mengikut tahun semasa komputer. Tahun pada muka depan ditetapkan mengikut peraturan pengiraan.
 
 ---
 
@@ -21,10 +21,10 @@ Gaji sahaja, gaji + perniagaan (cth. sawit), perniagaan sahaja, perniagaan + lai
 - **Mac**: klik dua kali **`generate.command`** (kali pertama, jika muncul amaran "pembangun tidak dikenali": klik kanan → Open → Open).
 - **Linux**: jalankan **`./generate.sh`** dalam terminal (jika gagal: `chmod +x generate.sh` dahulu).
 - Jika Python atau openpyxl tiada, ia **memasang secara automatik** (perlu internet).
-- Selesai — folder `LHDN report` terbuka dengan fail **`LHDN_Tax_Worksheet_YA<tahun>.xlsx`**.
+- Selesai, folder `LHDN report` terbuka dengan buku kerja baharu.
 - Buka di Excel, **pilih bahasa di penjuru atas**, isi **sel KUNING** sahaja.
 
-> ⚠️ Nama fail guna tahun semasa; **menjalankan semula pada tahun yang sama akan menulis ganti** fail itu. Simpan salinan yang telah diisi di tempat lain.
+> Menjana semula menghasilkan salinan bernombor seperti `LHDN_Tax_Worksheet_YA2025 (2).xlsx` tanpa menggantikan fail sedia ada. Ringkasan pelbagai tahun boleh menyimpan angka terdahulu tetapi tidak mengira cukai bagi tahun lain.
 
 ## Apa di dalam Excel? (13 helaian)
 Muka depan, Maklumat peribadi, Pendapatan penggajian, Perniagaan sawit (P&L), Log bulanan sawit, Jadual elaun modal/pertanian, Pendapatan lain, Pelepasan cukai, Pengiraan cukai (pemastautin/bukan, berasingan/bersama automatik), Banding Berasingan vs Bersama, Ringkasan pelbagai tahun, Senarai semak dokumen, Lists.
